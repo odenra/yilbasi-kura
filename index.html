@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yılbaşı Hediye Kurası</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { font-family: system-ui, sans-serif; background: #1b2a4a; color: #fff;
+         display: flex; justify-content: center; align-items: center;
+         min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+  .kart { background: #243b66; border-radius: 16px; padding: 28px; max-width: 360px;
+          width: 100%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #cfd8ec; font-size: 15px; }
+  select, input, button { width: 100%; padding: 14px; font-size: 16px; border-radius: 10px;
+                          border: none; margin-top: 12px; box-sizing: border-box; }
+  select, input { background: #fff; color: #1b2a4a; }
+  button { background: #e0b44c; color: #1b2a4a; font-weight: bold; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  .sonuc { margin-top: 20px; padding: 18px; background: #1b2a4a; border-radius: 12px;
+           font-size: 20px; font-weight: bold; color: #e0b44c; }
+  .hata { color: #ff9b9b; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="kart">
+  <h1>🎄 Yılbaşı Hediye Kurası 🎄</h1>
+  <p>Adını seç, sana verilen kodu gir. Bütçe: <b>500 TL</b></p>
+  <select id="isim">
+    <option value="">Adını seç</option>
+    <option>İlker</option><option>Rabia</option><option>İsmet</option>
+    <option>İsminur</option><option>Pelin</option><option>Arda</option><option>Esin</option>
+  </select>
+  <input id="kod" type="text" placeholder="Kodunu yaz" maxlength="6" autocomplete="off">
+  <button id="btn" onclick="cek()">Eşleşmemi gör</button>
+  <div id="sonuc"></div>
+</div>
+
+<script>
+const sb = supabase.createClient("BURAYA_URL", "BURAYA_ANAHTAR");
+
+async function cek() {
+  const isim = document.getElementById("isim").value;
+  const kod = document.getElementById("kod").value.trim();
+  const out = document.getElementById("sonuc");
+
+  if (!isim) { out.innerHTML = '<div class="hata">Lütfen adını seç.</div>'; return; }
+  if (!kod) { out.innerHTML = '<div class="hata">Lütfen kodunu yaz.</div>'; return; }
+
+  const btn = document.getElementById("btn");
+  btn.disabled = true;
+  const { data, error } = await sb.rpc("get_my_match", { p_name: isim, p_code: kod });
+  btn.disabled = false;
+
+  if (error) {
+    out.innerHTML = '<div class="hata">Bir sorun oluştu, tekrar dene.</div>';
+    return;
+  }
+  if (!data) {
+    out.innerHTML = '<div class="hata">Kod yanlış. Tekrar dene.</div>';
+    return;
+  }
+
+  out.innerHTML = '<div class="sonuc">🎁 Sen ' + data + ' kişisine hediye alacaksın!</div>';
+  btn.style.display = "none";
+  document.getElementById("isim").disabled = true;
+  document.getElementById("kod").disabled = true;
+}
+</script>
+</body>
+</html>
